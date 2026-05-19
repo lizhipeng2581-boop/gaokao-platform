@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>陕西高考志愿筛选助手</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; }
+.container { max-width: 780px; margin: 0 auto; padding: 16px; }
+.header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: #fff; padding: 24px 16px 20px; text-align: center; }
+.header h1 { font-size: 22px; margin-bottom: 4px; }
+.header p { font-size: 14px; opacity: 0.85; }
+.footer { text-align: center; padding: 20px; color: #aaa; font-size: 12px; line-height: 1.6; }
+
+.card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.card h2 { font-size: 17px; margin-bottom: 16px; color: #1a73e8; }
+
+.form-group { margin-bottom: 16px; }
+.form-group:last-child { margin-bottom: 0; }
+.form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: #555; }
+.form-group label .opt { font-weight: 400; color: #999; font-size: 12px; }
+.form-input, .form-select { width: 100%; padding: 12px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; transition: border-color .2s; background: #fff; }
+.form-input:focus, .form-select:focus { border-color: #1a73e8; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { padding: 8px 16px; border: 1.5px solid #ddd; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all .15s; background: #fff; color: #666; }
+.tag.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.tag.selected { background: #e3f2fd; color: #1a73e8; border-color: #1a73e8; }
+
+.btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 17px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+.btn:active { opacity: .8; }
+.btn-primary { background: linear-gradient(135deg, #1a73e8, #1565c0); color: #fff; }
+.btn-secondary { background: #f0f4ff; color: #1a73e8; border: 1.5px solid #1a73e8; margin-top: 10px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.tier-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tier-tab { flex: 1; text-align: center; padding: 10px 6px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1.5px solid #ddd; background: #fff; transition: all .15s; }
+.tier-tab.at-tiger { background: #fff3e0; border-color: #ff9800; color: #e65100; }
+.tier-tab.at-steady { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+.tier-tab.at-safe { background: #e3f2fd; border-color: #2196f3; color: #1565c0; }
+.tier-tab .c { font-size: 11px; opacity: .7; }
+
+.result-item { padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+.result-item:last-child { border-bottom: none; }
+.result-item .sn { font-size: 15px; font-weight: 600; color: #222; }
+.result-item .mn { font-size: 14px; color: #555; margin: 3px 0; }
+.result-item .mt { display: flex; gap: 8px; font-size: 13px; color: #888; flex-wrap: wrap; }
+.result-item .mt span { background: #f5f5f5; padding: 2px 8px; border-radius: 4px; }
+.result-item.rt { border-left: 3px solid #ff9800; padding-left: 12px; }
+.result-item.rs { border-left: 3px solid #4caf50; padding-left: 12px; }
+.result-item.rf { border-left: 3px solid #2196f3; padding-left: 12px; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
+.stats-grid > div { border-radius: 10px; padding: 14px 8px; }
+.stats-grid .v { font-size: 26px; font-weight: 700; }
+.stats-grid .l { font-size: 12px; color: #666; margin-top: 2px; }
+.st-bg1 { background: #fff3e0; } .st-bg1 .v { color: #e65100; }
+.st-bg2 { background: #e8f5e9; } .st-bg2 .v { color: #2e7d32; }
+.st-bg3 { background: #e3f2fd; } .st-bg3 .v { color: #1565c0; }
+
+.province-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; max-height: 200px; overflow-y: auto; }
+.province-item { padding: 6px 8px; border: 1px solid #eee; border-radius: 6px; font-size: 12px; text-align: center; cursor: pointer; }
+.province-item.active { background: #e3f2fd; border-color: #1a73e8; color: #1a73e8; }
+
+.suggestions { margin-top: 4px; border: 1px solid #eee; border-radius: 8px; max-height: 180px; overflow-y: auto; }
+.suggestions > div { padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #f5f5f5; font-size: 14px; }
+.suggestions > div:last-child { border-bottom: none; }
+.suggestions > div:hover { background: #f0f4ff; }
+
+.info-box { background: #e3f2fd; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #1565c0; margin-bottom: 16px; }
+.empty-state { text-align: center; padding: 30px 20px; color: #999; }
+.empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+.loading { display: flex; justify-content: center; align-items: center; padding: 40px; }
+.spinner { width: 36px; height: 36px; border: 3px solid #e0e0e0; border-top-color: #1a73e8; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.fade-in { animation: fi .3s ease; }
+@keyframes fi { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.data-bar { background: #f5f7fa; border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #888; margin-bottom: 12px; display: flex; justify-content: space-between; }
+@media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } .province-grid { grid-template-columns: repeat(3,1fr); } }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <h1>🎯 陕西高考志愿筛选</h1>
+    <p>输入位次，智能推荐冲刺/稳健/保底志愿</p>
+  </div>
+
+  <div class="container">
+    <div class="loading" v-if="loading"><div class="spinner"></div></div>
+
+    <template v-if="!loading">
+      <div class="info-box">
+        <strong>📌 使用说明</strong>
+        输入高考位次和分数，选择科类，即可获得智能推荐。
+        填写更多偏好让推荐更精准。
+      </div>
+
+      <div class="card">
+        <h2>📝 基本信息</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>科类 <span class="opt">*必选</span></label>
+            <select class="form-select" v-model="f.cat">
+              <option value="">请选择</option>
+              <option value="wu">物理类</option>
+              <option value="shi">历史类</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>批次</label>
+            <select class="form-select" v-model="f.batch">
+              <option value="">全部批次</option>
+              <option v-for="b in batches" :key="b" :value="b">{{ b }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>位次 <span class="opt">*必填</span></label>
+            <input class="form-input" type="number" v-model.number="f.rank" placeholder="如: 25000" min="1">
+          </div>
+          <div class="form-group">
+            <label>分数 <span class="opt">*必填</span></label>
+            <input class="form-input" type="number" v-model.number="f.score" placeholder="如: 550" min="0" max="750">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 偏好设置 <span style="font-size:12px;color:#999;font-weight:400">（选填）</span></h2>
+        
+        <div class="form-group">
+          <label>意向地区</label>
+          <div class="tag-group">
+            <span class="tag" :class="{active:f.loc==='all'}" @click="f.loc='all'">不限</span>
+            <span class="tag" :class="{active:f.loc==='sx'}" @click="f.loc='sx'">陕西本省</span>
+            <span class="tag" :class="{active:f.loc==='out'}" @click="f.loc='out'">外省</span>
+            <span class="tag" :class="{active:f.loc==='sel'}" @click="f.loc='sel'">选省份</span>
+          </div>
+          <div v-if="f.loc==='sel'" style="margin-top:8px">
+            <input class="form-input" v-model="f.provSearch" placeholder="搜索省份..." style="margin-bottom:6px">
+            <div class="province-grid">
+              <div v-for="p in filteredProvs" :key="p" class="province-item"
+                   :class="{active:selProvs.includes(p)}" @click="toggleProv(p)">{{ p }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>意向院校</label>
+          <input class="form-input" v-model="f.schSearch" placeholder="搜索院校名称（留空不限）" @input="onSchSearch">
+          <div v-if="suggestions.length" class="suggestions">
+            <div v-for="s in suggestions" :key="s" @click="pickSchool(s)">{{ s }}</div>
+          </div>
+          <div v-if="f.school" style="margin-top:6px">
+            <span class="tag selected">{{ f.school }} <span style="cursor:pointer;margin-left:4px" @click="f.school='';f.schSearch='';suggestions=[]">✕</span></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>专业关键词</label>
+          <input class="form-input" v-model="f.majorKw" placeholder="如: 计算机、医学、师范（留空不限）">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" @click="doSearch" :disabled="!ready">
+        {{ ready ? '🚀 开始筛选' : '请先填写必填信息' }}
+      </button>
+
+      <div v-if="searched" class="results-section">
+        <div class="card" v-if="loadingData">
+          <div class="loading"><div class="spinner"></div><span style="margin-left:12px;color:#888;font-size:14px">正在加载数据...</span></div>
+        </div>
+
+        <template v-if="!loadingData">
+          <div class="card">
+            <h2>📊 录取概率</h2>
+            <div class="stats-grid">
+              <div class="st-bg1"><div class="v">{{ stats.t }}</div><div class="l">🚀 冲刺</div></div>
+              <div class="st-bg2"><div class="v">{{ stats.s }}</div><div class="l">✅ 稳健</div></div>
+              <div class="st-bg3"><div class="v">{{ stats.f }}</div><div class="l">🛡️ 保底</div></div>
+            </div>
+            <div class="data-bar">
+              <span>共筛选 {{ totalFiltered }} 条数据</span>
+              <span>基于位次 {{ formatN(f.rank) }}</span>
+            </div>
+          </div>
+
+          <div class="tier-tabs">
+            <div class="tier-tab" :class="{'at-tiger':view==='t'}" @click="view='t'">冲刺 <span class="c">{{ stats.t }}</span></div>
+            <div class="tier-tab" :class="{'at-steady':view==='s'}" @click="view='s'">稳健 <span class="c">{{ stats.s }}</span></div>
+            <div class="tier-tab" :class="{'at-safe':view==='f'}" @click="view='f'">保底 <span class="c">{{ stats.f }}</span></div>
+          </div>
+
+          <div class="card">
+            <div v-if="visible.length===0" class="empty-state">
+              <div class="icon">📭</div>
+              <p>该档暂无推荐</p>
+            </div>
+            <div v-for="(item,i) in visible" :key="item.s+item.m+item.w" class="result-item fade-in" :class="view==='t'?'rt':view==='s'?'rs':'rf'">
+              <div class="sn">{{ item.s }}</div>
+              <div class="mn">{{ item.m || '（无专业数据）' }}</div>
+              <div class="mt">
+                <span>{{ item.f }}分</span>
+                <span>位次 {{ formatN(item.w) }}</span>
+                <span v-if="item.b">{{ item.b }}</span>
+                <span v-if="item.p">{{ item.p }}</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-secondary" @click="resetSearch">🔄 重新筛选</button>
+        </template>
+      </div>
+
+      <div class="footer">
+        数据来源：陕西省2025年普通高等学校招生专业分数线<br>
+        仅供参考，请以官方公布为准
+      </div>
+    </template>
+  </div>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+const App = {
+  data() {
+    return {
+      loading: true,
+      allData: { wu: null, shi: null },
+      schoolIdx: { wu: [], shi: [] },
+      meta: { batchesAll: ['提前批','本科一批','本科二批'], provinces: [] },
+
+      f: {
+        cat:'', batch:'', rank:null, score:null,
+        loc:'all', provSearch:'', selProvs:[],
+        schSearch:'', school:'', majorKw:''
+      },
+      suggestions: [],
+
+      results: { t:[], s:[], f:[] },
+      view: 't',
+      searched: false,
+      loadingData: false,
+      totalFiltered: 0
+    }
+  },
+  computed: {
+    batches() { return this.meta.batchesAll || [] },
+    allProvs() { return this.meta.provinces || [] },
+    filteredProvs() {
+      if (!this.f.provSearch) return this.allProvs.slice(0,100)
+      return this.allProvs.filter(p=>p.includes(this.f.provSearch)).slice(0,100)
+    },
+    selProvs() { return this.f.selProvs },
+    ready() { return this.f.cat && this.f.rank>0 && this.f.score>0 },
+    stats() {
+      return { t:this.results.t.length, s:this.results.s.length, f:this.results.f.length }
+    },
+    visible() { return this.results[this.view] || [] }
+  },
+  methods: {
+    formatN(n) { return n ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',') : '' },
+    toggleProv(p) {
+      const i = this.f.selProvs.indexOf(p)
+      i>-1 ? this.f.selProvs.splice(i,1) : this.f.selProvs.push(p)
+    },
+    pickSchool(s) { this.f.school=s; this.f.schSearch=s; this.suggestions=[] },
+    onSchSearch() {
+      const q = this.f.schSearch
+      if (!q||q.length<1) { this.suggestions=[]; this.f.school=''; return }
+      const idx = this.f.cat==='wu' ? this.schoolIdx.wu : this.schoolIdx.shi
+      this.suggestions = idx.filter(s=>s.includes(q)).slice(0,8)
+    },
+
+    async doSearch() {
+      if (!this.ready) return
+      this.searched = true
+      this.loadingData = true
+      this.totalFiltered = 0
+
+      // Load data for this category if not loaded
+      const cat = this.f.cat
+      if (!this.allData[cat]) {
+        try {
+          const resp = await fetch('web_data.json')
+          const raw = await resp.json()
+          this.allData = raw  // {wu: [...], shi: [...]}
+        } catch(e) {
+          alert('数据加载失败，请刷新重试')
+          this.loadingData = false
+          return
+        }
+      }
+
+      const data = this.allData[cat]
+      if (!data || !data.length) {
+        this.loadingData = false
+        this.results = { t:[], s:[], f:[] }
+        return
+      }
+
+      const rank = this.f.rank
+      const score = this.f.score
+
+      // Filter
+      let filtered = data
+      if (this.f.batch) filtered = filtered.filter(r => r.b === this.f.batch)
+      if (this.f.loc === 'sx') filtered = filtered.filter(r => r.p === '陕西')
+      if (this.f.loc === 'out') filtered = filtered.filter(r => r.p !== '陕西')
+      if (this.f.loc === 'sel' && this.f.selProvs.length) {
+        filtered = filtered.filter(r => this.f.selProvs.includes(r.p))
+      }
+      if (this.f.school) filtered = filtered.filter(r => r.s === this.f.school)
+      if (this.f.majorKw) filtered = filtered.filter(r => r.m.includes(this.f.majorKw))
+
+      this.totalFiltered = filtered.length
+
+      // Sort by rank ascending (closest rank first for each tier)
+      filtered.sort((a,b) => a.w - b.w)
+
+      // Deduplicate
+      const seen = new Set()
+      const unique = []
+      for (const r of filtered) {
+        const key = r.s+'|'+r.m
+        if (!seen.has(key)) { seen.add(key); unique.push(r) }
+      }
+
+      // Categorize
+      const margin = rank
+      const t=[], s=[], f=[]
+      for (const r of unique) {
+        const diff = rank - r.w
+        if (diff < 0 && Math.abs(diff) <= margin * 0.15) {
+          t.push(r)
+        } else if (diff >= 0 && diff <= margin * 0.3) {
+          s.push(r)
+        } else if (diff > margin * 0.3) {
+          f.push(r)
+        }
+      }
+
+      // Sort each tier by how close rank is
+      const sortByCloseness = (arr) => arr.sort((a,b) => Math.abs(a.w - rank) - Math.abs(b.w - rank))
+
+      this.results = {
+        t: sortByCloseness(t).slice(0, 50),
+        s: sortByCloseness(s).slice(0, 50),
+        f: sortByCloseness(f).slice(0, 50)
+      }
+
+      this.view = t.length ? 't' : (s.length ? 's' : 'f')
+      this.loadingData = false
+
+      this.$nextTick(() => {
+        const el = document.querySelector('.results-section')
+        if (el) el.scrollIntoView({ behavior:'smooth', block:'start' })
+      })
+    },
+
+    resetSearch() {
+      this.searched = false
+      this.f.rank=null; this.f.score=null; this.f.batch=''
+      this.f.school=''; this.f.schSearch=''; this.f.majorKw=''
+      this.f.loc='all'; this.f.selProvs=[]; this.f.provSearch=''
+      this.suggestions=[]
+      window.scrollTo({ top:0, behavior:'smooth' })
+    }
+  },
+
+  async mounted() {
+    try {
+      const [schoolR, metaR] = await Promise.all([
+        fetch('school_index.json'),
+        fetch('meta_data.json')
+      ])
+      this.schoolIdx = await schoolR.json()
+      this.meta = await metaR.json()
+      console.log('元数据加载完成')
+    } catch(e) {
+      console.error('元数据加载失败:', e)
+    }
+    this.loading = false
+  }
+}
+
+Vue.createApp(App).mount('#app')
+</script>
+</body>
+</html>
