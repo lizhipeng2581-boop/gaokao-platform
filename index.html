@@ -20,6 +20,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
 .form-group:last-child { margin-bottom: 0; }
 .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: #555; }
 .form-group label .opt { font-weight: 400; color: #999; font-size: 12px; }
+.form-group label .req { font-weight: 400; color: #e53935; font-size: 12px; }
 .form-input, .form-select { width: 100%; padding: 12px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; transition: border-color .2s; background: #fff; }
 .form-input:focus, .form-select:focus { border-color: #1a73e8; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -42,15 +43,23 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
 .tier-tab.at-safe { background: #e3f2fd; border-color: #2196f3; color: #1565c0; }
 .tier-tab .c { font-size: 11px; opacity: .7; }
 
-.result-item { padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
-.result-item:last-child { border-bottom: none; }
-.result-item .sn { font-size: 15px; font-weight: 600; color: #222; }
-.result-item .mn { font-size: 14px; color: #555; margin: 3px 0; }
-.result-item .mt { display: flex; gap: 8px; font-size: 13px; color: #888; flex-wrap: wrap; }
-.result-item .mt span { background: #f5f5f5; padding: 2px 8px; border-radius: 4px; }
-.result-item.rt { border-left: 3px solid #ff9800; padding-left: 12px; }
-.result-item.rs { border-left: 3px solid #4caf50; padding-left: 12px; }
-.result-item.rf { border-left: 3px solid #2196f3; padding-left: 12px; }
+/* 学校合并显示样式 */
+.school-group { margin-bottom: 8px; border: 1px solid #eee; border-radius: 10px; overflow: hidden; }
+.school-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; cursor: pointer; transition: background .15s; }
+.school-header:hover { background: #f8f9ff; }
+.school-header .sn { font-size: 15px; font-weight: 600; color: #222; }
+.school-header .s-info { font-size: 12px; color: #888; }
+.school-header .s-arrow { font-size: 12px; color: #aaa; transition: transform .2s; }
+.school-header .s-arrow.open { transform: rotate(180deg); }
+.school-majors { border-top: 1px solid #f0f0f0; }
+.major-item { padding: 10px 14px 10px 24px; border-bottom: 1px solid #f5f5f5; }
+.major-item:last-child { border-bottom: none; }
+.major-item .mn { font-size: 14px; color: #555; }
+.major-item .mt { display: flex; gap: 8px; font-size: 12px; color: #888; flex-wrap: wrap; margin-top: 3px; }
+.major-item .mt span { background: #f5f5f5; padding: 2px 8px; border-radius: 4px; }
+.result-item.rt .school-header { border-left: 3px solid #ff9800; margin-left: 0; border-radius: 10px; }
+.result-item.rs .school-header { border-left: 3px solid #4caf50; margin-left: 0; border-radius: 10px; }
+.result-item.rf .school-header { border-left: 3px solid #2196f3; margin-left: 0; border-radius: 10px; }
 
 .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
 .stats-grid > div { border-radius: 10px; padding: 14px 8px; }
@@ -78,6 +87,19 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
 .fade-in { animation: fi .3s ease; }
 @keyframes fi { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .data-bar { background: #f5f7fa; border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #888; margin-bottom: 12px; display: flex; justify-content: space-between; }
+
+/* 专业多选 */
+.major-search-wrap { position: relative; }
+.major-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.major-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #e3f2fd; color: #1a73e8; border: 1px solid #1a73e8; border-radius: 16px; font-size: 12px; }
+.major-tag .remove { cursor: pointer; font-weight: bold; margin-left: 2px; color: #999; }
+.major-tag .remove:hover { color: #e53935; }
+.major-suggest { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; background: #fff; border: 1px solid #ddd; border-radius: 8px; max-height: 200px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.major-suggest > div { padding: 8px 12px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
+.major-suggest > div:last-child { border-bottom: none; }
+.major-suggest > div:hover { background: #f0f4ff; }
+.major-suggest .selected-hint { float: right; color: #1a73e8; font-size: 11px; }
+
 @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } .province-grid { grid-template-columns: repeat(3,1fr); } }
 </style>
 </head>
@@ -103,7 +125,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
         <h2>📝 基本信息</h2>
         <div class="form-row">
           <div class="form-group">
-            <label>科类 <span class="opt">*必选</span></label>
+            <label>科类 <span class="req">*必选</span></label>
             <select class="form-select" v-model="f.cat">
               <option value="">请选择</option>
               <option value="wu">物理类</option>
@@ -120,11 +142,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>位次 <span class="opt">*必填</span></label>
+            <label>位次 <span class="req">*必填</span></label>
             <input class="form-input" type="number" v-model.number="f.rank" placeholder="如: 25000" min="1">
           </div>
           <div class="form-group">
-            <label>分数 <span class="opt">*必填</span></label>
+            <label>分数 <span class="req">*必填</span></label>
             <input class="form-input" type="number" v-model.number="f.score" placeholder="如: 550" min="0" max="750">
           </div>
         </div>
@@ -162,8 +184,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
         </div>
 
         <div class="form-group">
-          <label>专业关键词</label>
-          <input class="form-input" v-model="f.majorKw" placeholder="如: 计算机、医学、师范（留空不限）">
+          <label>专业关键词 <span class="req">*必填，至少选择一个</span></label>
+          <div class="major-search-wrap">
+            <input class="form-input" v-model="f.majorSearch" placeholder="搜索专业关键词，点击添加" @input="onMajorSearch" @focus="onMajorFocus" @blur="onMajorBlur">
+            <div v-if="showMajorSuggest && majorSuggestions.length" class="major-suggest">
+              <div v-for="s in majorSuggestions" :key="s" @mousedown.prevent="addMajor(s)">
+                {{ s }}
+                <span v-if="f.majorKws.includes(s)" class="selected-hint">✓ 已选</span>
+              </div>
+            </div>
+          </div>
+          <div class="major-tags" v-if="f.majorKws.length">
+            <span class="major-tag" v-for="(kw,i) in f.majorKws" :key="kw">
+              {{ kw }} <span class="remove" @click="removeMajor(i)">✕</span>
+            </span>
+          </div>
+          <div v-if="!f.majorKws.length" style="font-size:12px;color:#e53935;margin-top:4px">请至少选择一个专业关键词</div>
         </div>
       </div>
 
@@ -197,18 +233,28 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
           </div>
 
           <div class="card">
-            <div v-if="visible.length===0" class="empty-state">
+            <div v-if="groupedVisible.length===0" class="empty-state">
               <div class="icon">📭</div>
               <p>该档暂无推荐</p>
             </div>
-            <div v-for="(item,i) in visible" :key="item.s+item.m+item.w" class="result-item fade-in" :class="view==='t'?'rt':view==='s'?'rs':'rf'">
-              <div class="sn">{{ item.s }}</div>
-              <div class="mn">{{ item.m || '（无专业数据）' }}</div>
-              <div class="mt">
-                <span>{{ item.f }}分</span>
-                <span>位次 {{ formatN(item.w) }}</span>
-                <span v-if="item.b">{{ item.b }}</span>
-                <span v-if="item.p">{{ item.p }}</span>
+            <div v-for="group in groupedVisible" :key="group.school" class="school-group fade-in">
+              <div class="school-header" @click="toggleExpand(group.school)">
+                <div>
+                  <div class="sn">{{ group.school }}</div>
+                  <div class="s-info">{{ group.majors.length }} 个专业 · 最低位次 {{ formatN(group.minRank) }}</div>
+                </div>
+                <span class="s-arrow" :class="{open:expandedSchools[group.school]}">▼</span>
+              </div>
+              <div v-if="expandedSchools[group.school]" class="school-majors">
+                <div v-for="(item,i) in group.majors" :key="item.s+item.m+item.w" class="major-item">
+                  <div class="mn">{{ item.m || '（无专业数据）' }}</div>
+                  <div class="mt">
+                    <span>{{ item.f }}分</span>
+                    <span>位次 {{ formatN(item.w) }}</span>
+                    <span v-if="item.b">{{ item.b }}</span>
+                    <span v-if="item.p">{{ item.p }}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -234,19 +280,24 @@ const App = {
       allData: { wu: null, shi: null },
       schoolIdx: { wu: [], shi: [] },
       meta: { batchesAll: ['提前批','本科一批','本科二批'], provinces: [] },
+      allMajorKws: [],
 
       f: {
         cat:'', batch:'', rank:null, score:null,
         loc:'all', provSearch:'', selProvs:[],
-        schSearch:'', school:'', majorKw:''
+        schSearch:'', school:'',
+        majorKws: [], majorSearch: ''
       },
+      showMajorSuggest: false,
+      majorSuggestions: [],
       suggestions: [],
 
       results: { t:[], s:[], f:[] },
       view: 't',
       searched: false,
       loadingData: false,
-      totalFiltered: 0
+      totalFiltered: 0,
+      expandedSchools: {}
     }
   },
   computed: {
@@ -257,11 +308,25 @@ const App = {
       return this.allProvs.filter(p=>p.includes(this.f.provSearch)).slice(0,100)
     },
     selProvs() { return this.f.selProvs },
-    ready() { return this.f.cat && this.f.rank>0 && this.f.score>0 },
+    ready() {
+      return this.f.cat && this.f.rank>0 && this.f.score>0 && this.f.majorKws.length > 0
+    },
     stats() {
       return { t:this.results.t.length, s:this.results.s.length, f:this.results.f.length }
     },
-    visible() { return this.results[this.view] || [] }
+    visible() { return this.results[this.view] || [] },
+    groupedVisible() {
+      // Group by school
+      const groups = {}
+      for (const item of this.visible) {
+        if (!groups[item.s]) {
+          groups[item.s] = { school: item.s, majors: [], minRank: item.w }
+        }
+        groups[item.s].majors.push(item)
+        if (item.w < groups[item.s].minRank) groups[item.s].minRank = item.w
+      }
+      return Object.values(groups)
+    }
   },
   methods: {
     formatN(n) { return n ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',') : '' },
@@ -277,26 +342,49 @@ const App = {
       this.suggestions = idx.filter(s=>s.includes(q)).slice(0,8)
     },
 
+    // 专业关键词多选逻辑
+    onMajorSearch() {
+      const q = this.f.majorSearch.trim()
+      if (!q) { this.majorSuggestions = []; this.showMajorSuggest = false; return }
+      const matched = this.allMajorKws.filter(k => k.includes(q)).slice(0, 15)
+      this.majorSuggestions = matched
+      this.showMajorSuggest = true
+    },
+    onMajorFocus() {
+      if (this.f.majorSearch.trim()) this.showMajorSuggest = true
+    },
+    onMajorBlur() {
+      setTimeout(() => { this.showMajorSuggest = false }, 200)
+    },
+    addMajor(kw) {
+      if (!this.f.majorKws.includes(kw)) {
+        this.f.majorKws.push(kw)
+      }
+      this.f.majorSearch = ''
+      this.majorSuggestions = []
+      this.showMajorSuggest = false
+    },
+    removeMajor(i) {
+      this.f.majorKws.splice(i, 1)
+    },
+
+    toggleExpand(school) {
+      if (this.expandedSchools[school]) {
+        this.expandedSchools[school] = false
+      } else {
+        this.expandedSchools[school] = true
+      }
+    },
+
     async doSearch() {
       if (!this.ready) return
       this.searched = true
       this.loadingData = true
       this.totalFiltered = 0
+      this.expandedSchools = {}
 
       // Load data for this category if not loaded
       const cat = this.f.cat
-      if (!this.allData[cat]) {
-        try {
-          const resp = await fetch('web_data.json')
-          const raw = await resp.json()
-          this.allData = raw  // {wu: [...], shi: [...]}
-        } catch(e) {
-          alert('数据加载失败，请刷新重试')
-          this.loadingData = false
-          return
-        }
-      }
-
       const data = this.allData[cat]
       if (!data || !data.length) {
         this.loadingData = false
@@ -316,14 +404,19 @@ const App = {
         filtered = filtered.filter(r => this.f.selProvs.includes(r.p))
       }
       if (this.f.school) filtered = filtered.filter(r => r.s === this.f.school)
-      if (this.f.majorKw) filtered = filtered.filter(r => r.m.includes(this.f.majorKw))
+      if (this.f.majorKws.length) {
+        // 任何选中的专业关键词匹配即可（OR逻辑）
+        filtered = filtered.filter(r => {
+          return this.f.majorKws.some(kw => r.m.includes(kw))
+        })
+      }
 
       this.totalFiltered = filtered.length
 
-      // Sort by rank ascending (closest rank first for each tier)
+      // Sort by rank ascending (lower rank = more competitive)
       filtered.sort((a,b) => a.w - b.w)
 
-      // Deduplicate
+      // Deduplicate by school+major
       const seen = new Set()
       const unique = []
       for (const r of filtered) {
@@ -331,17 +424,24 @@ const App = {
         if (!seen.has(key)) { seen.add(key); unique.push(r) }
       }
 
-      // Categorize
-      const margin = rank
+      // ===== 冲刺/稳健/保底逻辑（按用户要求） =====
+      // 学校位次 < 考生位次 → 学校更好 → 冲刺
+      // 学校位次 ≈ 考生位次 → 稳健
+      // 学校位次 > 考生位次 → 学校更差 → 保底
+      //
+      // 以 rank 为基准的百分比：
+      //   冲刺: rank*0.75 ~ rank*0.975   (-25% ~ -2.5%)
+      //   稳健: rank*0.975 ~ rank*1.15   (-2.5% ~ +15%)
+      //   保底: rank*1.15  ~ rank*1.5    (+15% ~ +50%)
+
       const t=[], s=[], f=[]
       for (const r of unique) {
-        const diff = rank - r.w
-        if (diff < 0 && Math.abs(diff) <= margin * 0.15) {
-          t.push(r)
-        } else if (diff >= 0 && diff <= margin * 0.3) {
-          s.push(r)
-        } else if (diff > margin * 0.3) {
-          f.push(r)
+        if (r.w >= rank * 0.75 && r.w < rank * 0.975) {
+          t.push(r)  // 冲刺
+        } else if (r.w >= rank * 0.975 && r.w <= rank * 1.15) {
+          s.push(r)  // 稳健
+        } else if (r.w > rank * 1.15 && r.w <= rank * 1.5) {
+          f.push(r)  // 保底
         }
       }
 
@@ -354,7 +454,13 @@ const App = {
         f: sortByCloseness(f).slice(0, 50)
       }
 
-      this.view = t.length ? 't' : (s.length ? 's' : 'f')
+      // 默认展开第一档所有学校
+      const firstTier = this.results.t.length ? 't' : (this.results.s.length ? 's' : 'f')
+      this.view = firstTier
+      for (const item of this.results[firstTier]) {
+        this.expandedSchools[item.s] = true
+      }
+
       this.loadingData = false
 
       this.$nextTick(() => {
@@ -366,24 +472,35 @@ const App = {
     resetSearch() {
       this.searched = false
       this.f.rank=null; this.f.score=null; this.f.batch=''
-      this.f.school=''; this.f.schSearch=''; this.f.majorKw=''
+      this.f.school=''; this.f.schSearch=''; this.f.majorKws=[]; this.f.majorSearch=''
       this.f.loc='all'; this.f.selProvs=[]; this.f.provSearch=''
-      this.suggestions=[]
+      this.suggestions=[]; this.expandedSchools={}
       window.scrollTo({ top:0, behavior:'smooth' })
     }
   },
 
   async mounted() {
     try {
-      const [schoolR, metaR] = await Promise.all([
-        fetch('school_index.json'),
-        fetch('meta_data.json')
+      const [schoolR, metaR, webR] = await Promise.all([
+        fetch('school_index.json').catch(()=>null),
+        fetch('meta_data.json').catch(()=>null),
+        fetch('web_data.json').catch(()=>null)
       ])
-      this.schoolIdx = await schoolR.json()
-      this.meta = await metaR.json()
-      console.log('元数据加载完成')
+      if (schoolR) this.schoolIdx = await schoolR.json()
+      if (metaR) this.meta = await metaR.json()
+      if (webR) {
+        const raw = await webR.json()
+        this.allData = raw
+        const all = [...(raw.wu||[]), ...(raw.shi||[])]
+        const kwSet = new Set()
+        for (const r of all) {
+          if (r.m) kwSet.add(r.m)
+        }
+        this.allMajorKws = Array.from(kwSet).sort()
+        console.log('数据加载完毕, 专业关键词:', this.allMajorKws.length)
+      }
     } catch(e) {
-      console.error('元数据加载失败:', e)
+      console.error('数据加载失败:', e)
     }
     this.loading = false
   }
